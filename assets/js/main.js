@@ -117,40 +117,68 @@ tracks.forEach(track => {
    }
 
 })
+ 
+/*=============== CONTACT EMAIL JS + SUPABASE ===============*/
 
-/*=============== CONTACT EMAIL JS ===============*/
 const contactForm = document.getElementById('contact-form'),
    contactMessage = document.getElementById('contact-message')
 
 const sendEmail = async (e) => {
-   // Prevent the page from reloading
    e.preventDefault()
 
+   // Récupérer les informations avant l'envoi
+   const formData = new FormData(contactForm)
+
+   const name = formData.get('user_name')
+   const email = formData.get('user_email')
+   const message = formData.get('user_message')
+
    try {
-      // serviceID - templateID - #form - publicKey
-      await emailjs.sendForm(
-   'service_j6ewi0s',
-   'template_a0pofx4',
-   contactForm,
-   {
-      publicKey: 'cHtSKCapjv_sMC0-X'
-   }
-)
-      // Show sent message
+      // 1. Envoyer le message par Gmail avec EmailJS
+      const emailResult = await emailjs.sendForm(
+         'service_j6ewi0s',
+         'template_a0pofx4',
+         contactForm,
+         {
+            publicKey: 'cHtSKCapjv_sMC0-X'
+         }
+      )
+
+      // 2. Enregistrer le message dans Supabase
+      const { error: dbError } = await supabaseClient
+         .from('messages')
+         .insert([
+            {
+               name: name,
+               email: email,
+               message: message,
+               is_read: false
+            }
+         ])
+
+      if (dbError) {
+         throw new Error('Email envoyé, mais erreur Supabase : ' + dbError.message)
+      }
+
+      // 3. Confirmation
       contactMessage.textContent = 'Message sent successfully ✅'
-      // Clear input fields
       contactForm.reset()
 
    } catch (error) {
-   console.error('Erreur EmailJS :', error);
-   contactMessage.textContent = 'Message not sent (service error) ❌';
-   } finally {
-      // Remove message after five seconds
-      setTimeout(() => contactMessage.textContent = '', 5000)
+      console.error('Erreur :', error)
+      contactMessage.textContent = 'Une erreur est survenue ❌'
    }
+
+   // Effacer le message après 5 secondes
+   setTimeout(() => {
+      contactMessage.textContent = ''
+   }, 5000)
 }
 
-contactForm.addEventListener('submit', sendEmail)
+if (contactForm) {
+   contactForm.addEventListener('submit', sendEmail)
+}
+
 
 /*=============== SHOW SCROLL UP ===============*/
 const scrollUp = () => {
