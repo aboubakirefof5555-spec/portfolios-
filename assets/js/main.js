@@ -128,7 +128,14 @@ const sendEmail = async (e) => {
 
    try {
       // serviceID - templateID - #form - publicKey
-      await emailjs.sendForm('service_j6ewi0s', 'template_a0pofx4', '#contact-form', 'cHtSKCapjv_sMC0-X')
+      await emailjs.sendForm(
+   'service_j6ewi0s',
+   'template_a0pofx4',
+   contactForm,
+   {
+      publicKey: 'cHtSKCapjv_sMC0-X'
+   }
+)
       // Show sent message
       contactMessage.textContent = 'Message sent successfully ✅'
       // Clear input fields
