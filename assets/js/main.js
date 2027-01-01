@@ -141,9 +141,9 @@ const sendEmail = async (e) => {
       // Clear input fields
       contactForm.reset()
 
-   } catch {
-      // Show error message
-      contactMessage.textContent = 'Message not sent (service error) ❌'
+   } catch (error) {
+   console.error('Erreur EmailJS :', error);
+   contactMessage.textContent = 'Message not sent (service error) ❌';
    } finally {
       // Remove message after five seconds
       setTimeout(() => contactMessage.textContent = '', 5000)
